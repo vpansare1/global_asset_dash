@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momentum Dashboard – 2026-12-18</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #0b0d11;
+    --surface: #12151c;
+    --border:  #1e2330;
+    --accent:  #3b82f6;
+    --text:    #cbd5e1;
+    --muted:   #475569;
+    --cat-bg:  #0f1117;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 12px 16px 20px;
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar h1 {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .topbar .meta {
+    font-size: 10px;
+    color: var(--text);
+  }
+
+  /* ── Warning banners ── */
+  .warnings {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .warn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border: 1px solid;
+  }
+  .warn-rf {
+    background: rgba(234,179,8,0.12);
+    border-color: rgba(234,179,8,0.35);
+    color: #fde047;
+  }
+  .warn-data {
+    background: rgba(239,68,68,0.12);
+    border-color: rgba(239,68,68,0.35);
+    color: #fca5a5;
+  }
+  .warn-icon { font-size: 12px; flex-shrink: 0; }
+
+  /* ── Single scrollable table wrapper ── */
+  .tbl-wrap {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: calc(100vh - 80px);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  table {
+    border-collapse: collapse;
+    white-space: nowrap;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  /* ── Column headers ── */
+  thead th {
+    background: var(--surface);
+    color: var(--text);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    text-align: right;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  thead th:first-child {
+    text-align: left;
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    min-width: 90px;
+  }
+  thead th:hover { color: var(--text); }
+  thead th.sorted-asc::after  { content: " ▲"; font-size: 8px; }
+  thead th.sorted-desc::after { content: " ▼"; font-size: 8px; }
+
+  /* ── Category separator rows ── */
+  tr.cat-row td {
+    background: var(--cat-bg);
+    color: var(--text);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  tr.cat-row:first-child td { border-top: none; }
+
+  /* ── Data rows ── */
+  tbody tr.data-row {
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr.data-row:last-child { border-bottom: none; }
+  tbody tr.data-row:hover { background: rgba(255,255,255,0.025); }
+
+  td {
+    padding: 3px 10px;
+    text-align: right;
+  }
+  td:first-child {
+    text-align: left;
+    font-weight: 500;
+    color: var(--text);
+    position: sticky;
+    left: 0;
+    background: var(--bg);
+    z-index: 1;
+    border-right: 1px solid var(--border);
+  }
+  tr.data-row:hover td:first-child { background: #0f1219; }
+
+  /* ── Coloured metric cells ── */
+  .cv {
+    display: inline-block;
+    min-width: 58px;
+    text-align: right;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 11px;
+  }
+  .cv-pos { color: #052e16; }
+  .cv-neg { color: #450a0a; }
+  .cv-neu { color: var(--text); }
+
+  /* ── Footer ── */
+  .foot {
+    margin-top: 8px;
+    font-size: 9px;
+    color: var(--text);
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>⚡ Momentum Dashboard</h1>
+  <span class="meta">As of 2026-12-18 · generated 2026-12-18 10:57 · click headers to sort</span>
+</div>
+
+
+<div class="tbl-wrap">
+  <table id="main">
+    <thead>
+      <tr>
+        <th data-col="ticker">Ticker</th>
+        <th>1M Mom</th>
+        <th>3M Mom</th>
+        <th>6M Mom</th>
+        <th>12M Mom</th>
+        <th>1+3+6M Comp</th>
+        <th>3+12M Comp</th>
+        <th>1M Sharpe</th>
+        <th>12M Sharpe</th>
+        <th>10Y Drawdown</th>
+        <th>SerCorr 21d</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="cat-row"><td colspan="11">📈 Global Equities</td></tr>
+      <tr class="data-row"><td data-val="VOO">VOO</td><td data-val="-0.015432"><span class="cv cv-neg" style="background:rgb(253,249,249)">-1.5%</span></td><td data-val="-0.055759"><span class="cv cv-neg" style="background:rgb(249,236,236)">-5.6%</span></td><td data-val="-0.034196"><span class="cv cv-neg" style="background:rgb(251,243,243)">-3.4%</span></td><td data-val="0.074844"><span class="cv cv-pos" style="background:rgb(230,247,230)">+7.5%</span></td><td data-val="-0.035129"><span class="cv cv-neg" style="background:rgb(251,243,243)">-3.5%</span></td><td data-val="0.009542"><span class="cv cv-pos" style="background:rgb(251,254,251)">+1.0%</span></td><td data-val="-0.666589"><span class="cv cv-neg" style="background:rgb(225,155,155)">-0.67</span></td><td data-val="0.294156"><span class="cv cv-pos" style="background:rgb(156,225,156)">+0.29</span></td><td data-val="-0.077143"><span class="cv cv-neg" style="background:rgb(250,238,238);min-width:110px">-7.7%<br><span style="font-size:9px;opacity:0.75">2026-10-06</span></span></td><td data-val="-0.097953"><span class="cv cv-neu">-0.10</span></td></tr>
+      <tr class="data-row"><td data-val="VEA">VEA</td><td data-val="-0.012747"><span class="cv cv-neg" style="background:rgb(253,250,250)">-1.3%</span></td><td data-val="-0.077753"><span class="cv cv-neg" style="background:rgb(247,229,229)">-7.8%</span></td><td data-val="-0.087363"><span class="cv cv-neg" style="background:rgb(246,225,225)">-8.7%</span></td><td data-val="0.081065"><span class="cv cv-pos" style="background:rgb(227,246,227)">+8.1%</span></td><td data-val="-0.059288"><span class="cv cv-neg" style="background:rgb(249,235,235)">-5.9%</span></td><td data-val="0.001656"><span class="cv cv-pos" style="background:rgb(254,254,254)">+0.2%</span></td><td data-val="-0.722562"><span class="cv cv-neg" style="background:rgb(225,155,155)">-0.72</span></td><td data-val="0.301022"><span class="cv cv-pos" style="background:rgb(155,225,155)">+0.30</span></td><td data-val="-0.105667"><span class="cv cv-neg" style="background:rgb(248,231,231);min-width:110px">-10.6%<br><span style="font-size:9px;opacity:0.75">2026-08-25</span></span></td><td data-val="-0.032218"><span class="cv cv-neu">-0.03</span></td></tr>
+      <tr class="data-row"><td data-val="VWO">VWO</td><td data-val="0.002604"><span class="cv cv-pos" style="background:rgb(254,254,254)">+0.3%</span></td><td data-val="-0.101816"><span class="cv cv-neg" style="background:rgb(244,221,221)">-10.2%</span></td><td data-val="-0.111358"><span class="cv cv-neg" style="background:rgb(243,217,217)">-11.1%</span></td><td data-val="0.028925"><span class="cv cv-pos" style="background:rgb(245,252,245)">+2.9%</span></td><td data-val="-0.070190"><span class="cv cv-neg" style="background:rgb(247,231,231)">-7.0%</span></td><td data-val="-0.036445"><span class="cv cv-neg" style="background:rgb(251,242,242)">-3.6%</span></td><td data-val="0.129454"><span class="cv cv-pos" style="background:rgb(211,242,211)">+0.13</span></td><td data-val="0.053139"><span class="cv cv-pos" style="background:rgb(237,249,237)">+0.05</span></td><td data-val="-0.121049"><span class="cv cv-neg" style="background:rgb(247,228,228);min-width:110px">-12.1%<br><span style="font-size:9px;opacity:0.75">2026-09-04</span></span></td><td data-val="-0.156747"><span class="cv cv-neu">-0.16</span></td></tr>
+      <tr class="data-row"><td data-val="QVAL">QVAL</td><td data-val="-0.038215"><span class="cv cv-neg" style="background:rgb(251,242,242)">-3.8%</span></td><td data-val="-0.008150"><span class="cv cv-neg" style="background:rgb(254,252,252)">-0.8%</span></td><td data-val="0.077837"><span class="cv cv-pos" style="background:rgb(229,247,229)">+7.8%</span></td><td data-val="0.224390"><span class="cv cv-pos" style="background:rgb(180,232,180)">+22.4%</span></td><td data-val="0.010491"><span class="cv cv-pos" style="background:rgb(251,253,251)">+1.0%</span></td><td data-val="0.108120"><span class="cv cv-pos" style="background:rgb(218,244,218)">+10.8%</span></td><td data-val="-2.525200"><span class="cv cv-neg" style="background:rgb(225,155,155)">-2.53</span></td><td data-val="1.185532"><span class="cv cv-pos" style="background:rgb(155,225,155)">+1.19</span></td><td data-val="-0.089276"><span class="cv cv-neg" style="background:rgb(249,235,235);min-width:110px">-8.9%<br><span style="font-size:9px;opacity:0.75">2026-11-04</span></span></td><td data-val="0.434691"><span class="cv cv-neu">+0.43</span></td></tr>
+      <tr class="data-row"><td data-val="IVAL">IVAL</td><td data-val="-0.007472"><span class="cv cv-neg" style="background:rgb(254,252,252)">-0.7%</span></td><td data-val="-0.041191"><span class="cv cv-neg" style="background:rgb(250,241,241)">-4.1%</span></td><td data-val="0.016538"><span class="cv cv-pos" style="background:rgb(249,253,249)">+1.7%</span></td><td data-val="0.157584"><span class="cv cv-pos" style="background:rgb(202,239,202)">+15.8%</span></td><td data-val="-0.010709"><span class="cv cv-neg" style="background:rgb(253,251,251)">-1.1%</span></td><td data-val="0.058197"><span class="cv cv-pos" style="background:rgb(235,249,235)">+5.8%</span></td><td data-val="-0.656771"><span class="cv cv-neg" style="background:rgb(225,155,155)">-0.66</span></td><td data-val="0.764486"><span class="cv cv-pos" style="background:rgb(155,225,155)">+0.76</span></td><td data-val="-0.053775"><span class="cv cv-neg" style="background:rgb(251,243,243);min-width:110px">-5.4%<br><span style="font-size:9px;opacity:0.75">2026-09-17</span></span></td><td data-val="0.077074"><span class="cv cv-neu">+0.08</span></td></tr>
+      <tr class="data-row"><td data-val="QMOM">QMOM</td><td data-val="0.011575"><span class="cv cv-pos" style="background:rgb(251,253,251)">+1.2%</span></td><td data-val="-0.084897"><span class="cv cv-neg" style="background:rgb(246,226,226)">-8.5%</span></td><td data-val="-0.157288"><span class="cv cv-neg" style="background:rgb(239,202,202)">-15.7%</span></td><td data-val="0.029779"><span class="cv cv-pos" style="background:rgb(245,252,245)">+3.0%</span></td><td data-val="-0.076870"><span class="cv cv-neg" style="background:rgb(247,229,229)">-7.7%</span></td><td data-val="-0.027559"><span class="cv cv-neg" style="background:rgb(252,245,245)">-2.8%</span></td><td data-val="0.478515"><span class="cv cv-pos" style="background:rgb(155,225,155)">+0.48</span></td><td data-val="0.103404"><span class="cv cv-pos" style="background:rgb(220,244,220)">+0.10</span></td><td data-val="-0.186926"><span class="cv cv-neg" style="background:rgb(243,213,213);min-width:110px">-18.7%<br><span style="font-size:9px;opacity:0.75">2026-06-02</span></span></td><td data-val="0.130755"><span class="cv cv-neu">+0.13</span></td></tr>
+      <tr class="data-row"><td data-val="IMOM">IMOM</td><td data-val="-0.015623"><span class="cv cv-neg" style="background:rgb(253,249,249)">-1.6%</span></td><td data-val="-0.172744"><span class="cv cv-neg" style="background:rgb(237,197,197)">-17.3%</span></td><td data-val="-0.238825"><span class="cv cv-neg" style="background:rgb(231,175,175)">-23.9%</span></td><td data-val="-0.102258"><span class="cv cv-neg" style="background:rgb(244,220,220)">-10.2%</span></td><td data-val="-0.142397"><span class="cv cv-neg" style="background:rgb(240,207,207)">-14.2%</span></td><td data-val="-0.137501"><span class="cv cv-neg" style="background:rgb(241,209,209)">-13.8%</span></td><td data-val="-0.716684"><span class="cv cv-neg" style="background:rgb(225,155,155)">-0.72</span></td><td data-val="-0.459035"><span class="cv cv-neg" style="background:rgb(225,155,155)">-0.46</span></td><td data-val="-0.270605"><span class="cv cv-neg" style="background:rgb(238,195,195);min-width:110px">-27.1%<br><span style="font-size:9px;opacity:0.75">2026-05-26</span></span></td><td data-val="0.140862"><span class="cv cv-neu">+0.14</span></td></tr>
+      <tr class="cat-row"><td colspan="11">$$$ Portable alpha</td></tr>
+      <tr class="data-row"><td data-val="RSST">RSST</td><td data-val="0.001548"><span class="cv cv-pos" style="background:rgb(254,254,254)">+0.2%</span></td><td data-val="-0.072289"><span class="cv cv-neg" style="background:rgb(247,230,230)">-7.2%</span></td><td data-val="-0.019554"><span class="cv cv-neg" style="background:rgb(253,248,248)">-2.0%</span></td><td data-val="0.170029"><span class="cv cv-pos" style="background:rgb(198,237,198)">+17.0%</span></td><td data-val="-0.030098"><span class="cv cv-neg" style="background:rgb(251,244,244)">-3.0%</span></td><td data-val="0.048870"><span class="cv cv-pos" style="background:rgb(238,250,238)">+4.9%</span></td><td data-val="0.084595"><span class="cv cv-pos" style="background:rgb(226,246,226)">+0.08</span></td><td data-val="0.639665"><span class="cv cv-pos" style="background:rgb(155,225,155)">+0.64</span></td><td data-val="-0.111782"><span class="cv cv-neg" style="background:rgb(248,230,230);min-width:110px">-11.2%<br><span style="font-size:9px;opacity:0.75">2026-10-12</span></span></td><td data-val="-0.049536"><span class="cv cv-neu">-0.05</span></td></tr>
+      <tr class="data-row"><td data-val="RSSY">RSSY</td><td data-val="0.006366"><span class="cv cv-pos" style="background:rgb(252,254,252)">+0.6%</span></td><td data-val="-0.048495"><span class="cv cv-neg" style="background:rgb(250,238,238)">-4.8%</span></td><td data-val="-0.018972"><span class="cv cv-neg" style="background:rgb(253,248,248)">-1.9%</span></td><td data-val="0.299709"><span class="cv cv-pos" style="background:rgb(155,225,155)">+30.0%</span></td><td data-val="-0.020367"><span class="cv cv-neg" style="background:rgb(252,248,248)">-2.0%</span></td><td data-val="0.125607"><span class="cv cv-pos" style="background:rgb(213,242,213)">+12.6%</span></td><td data-val="0.262532"><span class="cv cv-pos" style="background:rgb(167,228,167)">+0.26</span></td><td data-val="1.600839"><span class="cv cv-pos" style="background:rgb(155,225,155)">+1.60</span></td><td data-val="-0.082779"><span class="cv cv-neg" style="background:rgb(250,236,236);min-width:110px">-8.3%<br><span style="font-size:9px;opacity:0.75">2026-10-13</span></span></td><td data-val="0.060785"><span class="cv cv-neu">+0.06</span></td></tr>
+      <tr class="data-row"><td data-val="RSSB">RSSB</td><td data-val="-0.011559"><span class="cv cv-neg" style="background:rgb(253,251,251)">-1.2%</span></td><td data-val="-0.066490"><span class="cv cv-neg" style="background:rgb(248,232,232)">-6.6%</span></td><td data-val="-0.090851"><span class="cv cv-neg" style="background:rgb(245,224,224)">-9.1%</span></td><td data-val="0.015317"><span class="cv cv-pos" style="background:rgb(249,253,249)">+1.5%</span></td><td data-val="-0.056300"><span class="cv cv-neg" style="background:rgb(249,236,236)">-5.6%</span></td><td data-val="-0.025587"><span class="cv cv-neg" style="background:rgb(252,246,246)">-2.6%</span></td><td data-val="-0.672116"><span class="cv cv-neg" style="background:rgb(225,155,155)">-0.67</span></td><td data-val="-0.038317"><span class="cv cv-neg" style="background:rgb(251,242,242)">-0.04</span></td><td data-val="-0.105547"><span class="cv cv-neg" style="background:rgb(248,231,231);min-width:110px">-10.6%<br><span style="font-size:9px;opacity:0.75">2026-08-13</span></span></td><td data-val="-0.182817"><span class="cv cv-neu">-0.18</span></td></tr>
+      <tr class="data-row"><td data-val="MATE">MATE</td><td data-val="0.004906"><span class="cv cv-pos" style="background:rgb(253,254,253)">+0.5%</span></td><td data-val="-0.055559"><span class="cv cv-neg" style="background:rgb(249,236,236)">-5.6%</span></td><td data-val="-0.012909"><span class="cv cv-neg" style="background:rgb(253,250,250)">-1.3%</span></td><td data-val="0.182021"><span class="cv cv-pos" style="background:rgb(194,236,194)">+18.2%</span></td><td data-val="-0.021188"><span class="cv cv-neg" style="background:rgb(252,247,247)">-2.1%</span></td><td data-val="0.063231"><span class="cv cv-pos" style="background:rgb(233,248,233)">+6.3%</span></td><td data-val="0.220829"><span class="cv cv-pos" style="background:rgb(181,232,181)">+0.22</span></td><td data-val="0.664752"><span class="cv cv-pos" style="background:rgb(155,225,155)">+0.66</span></td><td data-val="-0.109107"><span class="cv cv-neg" style="background:rgb(248,230,230);min-width:110px">-10.9%<br><span style="font-size:9px;opacity:0.75">2026-10-12</span></span></td><td data-val="-0.016380"><span class="cv cv-neu">-0.02</span></td></tr>
+      <tr class="data-row"><td data-val="GDE">GDE</td><td data-val="-0.020593"><span class="cv cv-neg" style="background:rgb(252,248,248)">-2.1%</span></td><td data-val="-0.188841"><span class="cv cv-neg" style="background:rgb(236,192,192)">-18.9%</span></td><td data-val="-0.153408"><span class="cv cv-neg" style="background:rgb(239,203,203)">-15.3%</span></td><td data-val="-0.117264"><span class="cv cv-neg" style="background:rgb(243,215,215)">-11.7%</span></td><td data-val="-0.120947"><span class="cv cv-neg" style="background:rgb(242,214,214)">-12.1%</span></td><td data-val="-0.153052"><span class="cv cv-neg" style="background:rgb(239,203,203)">-15.3%</span></td><td data-val="-0.337700"><span class="cv cv-neg" style="background:rgb(225,155,155)">-0.34</span></td><td data-val="-0.290303"><span class="cv cv-neg" style="background:rgb(225,158,158)">-0.29</span></td><td data-val="-0.288745"><span class="cv cv-neg" style="background:rgb(237,191,191);min-width:110px">-28.9%<br><span style="font-size:9px;opacity:0.75">2026-01-28</span></span></td><td data-val="-0.253698"><span class="cv cv-neu">-0.25</span></td></tr>
+      <tr class="cat-row"><td colspan="11">🏦 Bonds</td></tr>
+      <tr class="data-row"><td data-val="SGOV">SGOV</td><td data-val="0.003018"><span class="cv cv-pos" style="background:rgb(253,254,253)">+0.3%</span></td><td data-val="0.009433"><span class="cv cv-pos" style="background:rgb(251,254,251)">+0.9%</span></td><td data-val="0.018611"><span class="cv cv-pos" style="background:rgb(248,253,248)">+1.9%</span></td><td data-val="0.037268"><span class="cv cv-pos" style="background:rgb(242,251,242)">+3.7%</span></td><td data-val="0.010354"><span class="cv cv-pos" style="background:rgb(251,253,251)">+1.0%</span></td><td data-val="0.023350"><span class="cv cv-pos" style="background:rgb(247,252,247)">+2.3%</span></td><td data-val="-2.696819"><span class="cv cv-neg" style="background:rgb(225,155,155)">-2.70</span></td><td data-val="-1.131191"><span class="cv cv-neg" style="background:rgb(225,155,155)">-1.13</span></td><td data-val="0.000000"><span class="cv cv-neg" style="background:transparent;min-width:110px">0.0%<br><span style="font-size:9px;opacity:0.75">2026-12-16</span></span></td><td data-val="-0.266759"><span class="cv cv-neu">-0.27</span></td></tr>
+      <tr class="data-row"><td data-val="VGSH">VGSH</td><td data-val="-0.000043"><span class="cv cv-neg" style="background:rgb(254,254,254)">-0.0%</span></td><td data-val="0.007479"><span class="cv cv-pos" style="background:rgb(252,254,252)">+0.7%</span></td><td data-val="0.007590"><span class="cv cv-pos" style="background:rgb(252,254,252)">+0.8%</span></td><td data-val="0.013348"><span class="cv cv-pos" style="background:rgb(250,253,250)">+1.3%</span></td><td data-val="0.005009"><span class="cv cv-pos" style="background:rgb(253,254,253)">+0.5%</span></td><td data-val="0.010413"><span class="cv cv-pos" style="background:rgb(251,253,251)">+1.0%</span></td><td data-val="-1.820637"><span class="cv cv-neg" style="background:rgb(225,155,155)">-1.82</span></td><td data-val="-1.685150"><span class="cv cv-neg" style="background:rgb(225,155,155)">-1.69</span></td><td data-val="-0.005365"><span class="cv cv-neg" style="background:rgb(254,253,253);min-width:110px">-0.5%<br><span style="font-size:9px;opacity:0.75">2026-12-15</span></span></td><td data-val="0.172554"><span class="cv cv-neu">+0.17</span></td></tr>
+      <tr class="data-row"><td data-val="VGIT">VGIT</td><td data-val="0.003150"><span class="cv cv-pos" style="background:rgb(253,254,253)">+0.3%</span></td><td data-val="0.010518"><span class="cv cv-pos" style="background:rgb(251,253,251)">+1.1%</span></td><td data-val="-0.008037"><span class="cv cv-neg" style="background:rgb(254,252,252)">-0.8%</span></td><td data-val="-0.012028"><span class="cv cv-neg" style="background:rgb(253,250,250)">-1.2%</span></td><td data-val="0.001877"><span class="cv cv-pos" style="background:rgb(254,254,254)">+0.2%</span></td><td data-val="-0.000755"><span class="cv cv-neg" style="background:rgb(254,254,254)">-0.1%</span></td><td data-val="-0.047005"><span class="cv cv-neg" style="background:rgb(250,239,239)">-0.05</span></td><td data-val="-1.311630"><span class="cv cv-neg" style="background:rgb(225,155,155)">-1.31</span></td><td data-val="-0.029750"><span class="cv cv-neg" style="background:rgb(253,248,248);min-width:110px">-3.0%<br><span style="font-size:9px;opacity:0.75">2020-08-04</span></span></td><td data-val="0.268129"><span class="cv cv-neu">+0.27</span></td></tr>
+      <tr class="data-row"><td data-val="GOVZ">GOVZ</td><td data-val="0.010963"><span class="cv cv-pos" style="background:rgb(251,253,251)">+1.1%</span></td><td data-val="-0.001671"><span class="cv cv-neg" style="background:rgb(254,254,254)">-0.2%</span></td><td data-val="-0.087870"><span class="cv cv-neg" style="background:rgb(246,225,225)">-8.8%</span></td><td data-val="-0.082191"><span class="cv cv-neg" style="background:rgb(246,227,227)">-8.2%</span></td><td data-val="-0.026193"><span class="cv cv-neg" style="background:rgb(252,246,246)">-2.6%</span></td><td data-val="-0.041931"><span class="cv cv-neg" style="background:rgb(250,241,241)">-4.2%</span></td><td data-val="0.540681"><span class="cv cv-pos" style="background:rgb(155,225,155)">+0.54</span></td><td data-val="-0.658931"><span class="cv cv-neg" style="background:rgb(225,155,155)">-0.66</span></td><td data-val="-0.590145"><span class="cv cv-neg" style="background:rgb(225,145,145);min-width:110px">-59.0%<br><span style="font-size:9px;opacity:0.75">2020-09-25</span></span></td><td data-val="0.006592"><span class="cv cv-neu">+0.01</span></td></tr>
+      <tr class="cat-row"><td colspan="11">⚡ Alternatives</td></tr>
+      <tr class="data-row"><td data-val="GLD">GLD</td><td data-val="-0.005862"><span class="cv cv-neg" style="background:rgb(254,253,253)">-0.6%</span></td><td data-val="-0.154498"><span class="cv cv-neg" style="background:rgb(239,203,203)">-15.4%</span></td><td data-val="-0.123812"><span class="cv cv-neg" style="background:rgb(242,213,213)">-12.4%</span></td><td data-val="-0.148983"><span class="cv cv-neg" style="background:rgb(240,205,205)">-14.9%</span></td><td data-val="-0.094724"><span class="cv cv-neg" style="background:rgb(245,223,223)">-9.5%</span></td><td data-val="-0.151740"><span class="cv cv-neg" style="background:rgb(239,204,204)">-15.2%</span></td><td data-val="-0.219438"><span class="cv cv-neg" style="background:rgb(233,181,181)">-0.22</span></td><td data-val="-0.514093"><span class="cv cv-neg" style="background:rgb(225,155,155)">-0.51</span></td><td data-val="-0.316011"><span class="cv cv-neg" style="background:rgb(236,185,185);min-width:110px">-31.6%<br><span style="font-size:9px;opacity:0.75">2026-01-29</span></span></td><td data-val="-0.273099"><span class="cv cv-neu">-0.27</span></td></tr>
+      <tr class="data-row"><td data-val="BTC-USD">BTC-USD</td><td data-val="-0.292382"><span class="cv cv-neg" style="background:rgb(225,157,157)">-29.2%</span></td><td data-val="-0.449071"><span class="cv cv-neg" style="background:rgb(225,155,155)">-44.9%</span></td><td data-val="-0.291361"><span class="cv cv-neg" style="background:rgb(225,157,157)">-29.1%</span></td><td data-val="-0.478474"><span class="cv cv-neg" style="background:rgb(225,155,155)">-47.8%</span></td><td data-val="-0.344271"><span class="cv cv-neg" style="background:rgb(225,155,155)">-34.4%</span></td><td data-val="-0.463773"><span class="cv cv-neg" style="background:rgb(225,155,155)">-46.4%</span></td><td data-val="-3.946319"><span class="cv cv-neg" style="background:rgb(225,155,155)">-3.95</span></td><td data-val="-0.996109"><span class="cv cv-neg" style="background:rgb(225,155,155)">-1.00</span></td><td data-val="-0.642725"><span class="cv cv-neg" style="background:rgb(225,145,145);min-width:110px">-64.3%<br><span style="font-size:9px;opacity:0.75">2025-10-06</span></span></td><td data-val="0.274612"><span class="cv cv-neu">+0.27</span></td></tr>
+      <tr class="data-row"><td data-val="BTAL">BTAL</td><td data-val="-0.041328"><span class="cv cv-neg" style="background:rgb(250,241,241)">-4.1%</span></td><td data-val="0.057818"><span class="cv cv-pos" style="background:rgb(235,249,235)">+5.8%</span></td><td data-val="0.185219"><span class="cv cv-pos" style="background:rgb(193,236,193)">+18.5%</span></td><td data-val="-0.098376"><span class="cv cv-neg" style="background:rgb(245,222,222)">-9.8%</span></td><td data-val="0.067236"><span class="cv cv-pos" style="background:rgb(232,248,232)">+6.7%</span></td><td data-val="-0.020279"><span class="cv cv-neg" style="background:rgb(252,248,248)">-2.0%</span></td><td data-val="-1.924082"><span class="cv cv-neg" style="background:rgb(225,155,155)">-1.92</span></td><td data-val="-0.461582"><span class="cv cv-neg" style="background:rgb(225,155,155)">-0.46</span></td><td data-val="-0.437351"><span class="cv cv-neg" style="background:rgb(228,158,158);min-width:110px">-43.7%<br><span style="font-size:9px;opacity:0.75">2020-03-12</span></span></td><td data-val="-0.106655"><span class="cv cv-neu">-0.11</span></td></tr>
+      <tr class="data-row"><td data-val="AHLT">AHLT</td><td data-val="0.014093"><span class="cv cv-pos" style="background:rgb(250,253,250)">+1.4%</span></td><td data-val="0.000263"><span class="cv cv-pos" style="background:rgb(254,254,254)">+0.0%</span></td><td data-val="0.042754"><span class="cv cv-pos" style="background:rgb(240,250,240)">+4.3%</span></td><td data-val="0.183523"><span class="cv cv-pos" style="background:rgb(193,236,193)">+18.4%</span></td><td data-val="0.019037"><span class="cv cv-pos" style="background:rgb(248,253,248)">+1.9%</span></td><td data-val="0.091893"><span class="cv cv-pos" style="background:rgb(224,245,224)">+9.2%</span></td><td data-val="0.839784"><span class="cv cv-pos" style="background:rgb(155,225,155)">+0.84</span></td><td data-val="0.856890"><span class="cv cv-pos" style="background:rgb(155,225,155)">+0.86</span></td><td data-val="-0.041926"><span class="cv cv-neg" style="background:rgb(252,245,245);min-width:110px">-4.2%<br><span style="font-size:9px;opacity:0.75">2026-10-12</span></span></td><td data-val="-0.328784"><span class="cv cv-neu">-0.33</span></td></tr>
+      <tr class="data-row"><td data-val="QMHIX">QMHIX</td><td data-val="-0.018373"><span class="cv cv-neg" style="background:rgb(253,248,248)">-1.8%</span></td><td data-val="-0.092967"><span class="cv cv-neg" style="background:rgb(245,224,224)">-9.3%</span></td><td data-val="-0.000890"><span class="cv cv-neg" style="background:rgb(254,254,254)">-0.1%</span></td><td data-val="0.168189"><span class="cv cv-pos" style="background:rgb(198,238,198)">+16.8%</span></td><td data-val="-0.037410"><span class="cv cv-neg" style="background:rgb(251,242,242)">-3.7%</span></td><td data-val="0.037611"><span class="cv cv-pos" style="background:rgb(242,251,242)">+3.8%</span></td><td data-val="-2.913981"><span class="cv cv-neg" style="background:rgb(225,155,155)">-2.91</span></td><td data-val="0.900537"><span class="cv cv-pos" style="background:rgb(155,225,155)">+0.90</span></td><td data-val="-0.103118"><span class="cv cv-neg" style="background:rgb(248,232,232);min-width:110px">-10.3%<br><span style="font-size:9px;opacity:0.75">2026-09-24</span></span></td><td data-val="-0.561051"><span class="cv cv-neu">-0.56</span></td></tr>
+      <tr class="data-row"><td data-val="ORR">ORR</td><td data-val="0.021511"><span class="cv cv-pos" style="background:rgb(247,252,247)">+2.2%</span></td><td data-val="0.039614"><span class="cv cv-pos" style="background:rgb(241,251,241)">+4.0%</span></td><td data-val="0.076072"><span class="cv cv-pos" style="background:rgb(229,247,229)">+7.6%</span></td><td data-val="0.186814"><span class="cv cv-pos" style="background:rgb(192,236,192)">+18.7%</span></td><td data-val="0.045732"><span class="cv cv-pos" style="background:rgb(239,250,239)">+4.6%</span></td><td data-val="0.113214"><span class="cv cv-pos" style="background:rgb(217,243,217)">+11.3%</span></td><td data-val="1.390252"><span class="cv cv-pos" style="background:rgb(155,225,155)">+1.39</span></td><td data-val="0.978961"><span class="cv cv-pos" style="background:rgb(155,225,155)">+0.98</span></td><td data-val="-0.006723"><span class="cv cv-neg" style="background:rgb(254,253,253);min-width:110px">-0.7%<br><span style="font-size:9px;opacity:0.75">2026-11-13</span></span></td><td data-val="-0.397450"><span class="cv cv-neu">-0.40</span></td></tr>
+      <tr class="cat-row"><td colspan="11">🛡️ Low Beta</td></tr>
+      <tr class="data-row"><td data-val="XLU">XLU</td><td data-val="-0.019059"><span class="cv cv-neg" style="background:rgb(253,248,248)">-1.9%</span></td><td data-val="0.047059"><span class="cv cv-pos" style="background:rgb(239,250,239)">+4.7%</span></td><td data-val="-0.032419"><span class="cv cv-neg" style="background:rgb(251,244,244)">-3.2%</span></td><td data-val="0.017564"><span class="cv cv-pos" style="background:rgb(249,253,249)">+1.8%</span></td><td data-val="-0.001473"><span class="cv cv-neg" style="background:rgb(254,254,254)">-0.1%</span></td><td data-val="0.032312"><span class="cv cv-pos" style="background:rgb(244,251,244)">+3.2%</span></td><td data-val="-1.550501"><span class="cv cv-neg" style="background:rgb(225,155,155)">-1.55</span></td><td data-val="-0.054039"><span class="cv cv-neg" style="background:rgb(249,236,236)">-0.05</span></td><td data-val="-0.086283"><span class="cv cv-neg" style="background:rgb(249,236,236);min-width:110px">-8.6%<br><span style="font-size:9px;opacity:0.75">2026-02-27</span></span></td><td data-val="0.151765"><span class="cv cv-neu">+0.15</span></td></tr>
+      <tr class="data-row"><td data-val="XLV">XLV</td><td data-val="-0.018601"><span class="cv cv-neg" style="background:rgb(253,248,248)">-1.9%</span></td><td data-val="0.059923"><span class="cv cv-pos" style="background:rgb(235,249,235)">+6.0%</span></td><td data-val="0.199917"><span class="cv cv-pos" style="background:rgb(188,235,188)">+20.0%</span></td><td data-val="0.174525"><span class="cv cv-pos" style="background:rgb(196,237,196)">+17.5%</span></td><td data-val="0.080413"><span class="cv cv-pos" style="background:rgb(228,246,228)">+8.0%</span></td><td data-val="0.117224"><span class="cv cv-pos" style="background:rgb(215,243,215)">+11.7%</span></td><td data-val="-1.276376"><span class="cv cv-neg" style="background:rgb(225,155,155)">-1.28</span></td><td data-val="0.796546"><span class="cv cv-pos" style="background:rgb(155,225,155)">+0.80</span></td><td data-val="-0.062533"><span class="cv cv-neg" style="background:rgb(251,241,241);min-width:110px">-6.3%<br><span style="font-size:9px;opacity:0.75">2026-11-04</span></span></td><td data-val="0.191636"><span class="cv cv-neu">+0.19</span></td></tr>
+      <tr class="data-row"><td data-val="XLP">XLP</td><td data-val="-0.034657"><span class="cv cv-neg" style="background:rgb(251,243,243)">-3.5%</span></td><td data-val="0.070035"><span class="cv cv-pos" style="background:rgb(231,247,231)">+7.0%</span></td><td data-val="0.070992"><span class="cv cv-pos" style="background:rgb(231,247,231)">+7.1%</span></td><td data-val="0.142007"><span class="cv cv-pos" style="background:rgb(207,240,207)">+14.2%</span></td><td data-val="0.035457"><span class="cv cv-pos" style="background:rgb(243,251,243)">+3.5%</span></td><td data-val="0.106021"><span class="cv cv-pos" style="background:rgb(219,244,219)">+10.6%</span></td><td data-val="-3.224730"><span class="cv cv-neg" style="background:rgb(225,155,155)">-3.22</span></td><td data-val="0.671334"><span class="cv cv-pos" style="background:rgb(155,225,155)">+0.67</span></td><td data-val="-0.050281"><span class="cv cv-neg" style="background:rgb(251,243,243);min-width:110px">-5.0%<br><span style="font-size:9px;opacity:0.75">2026-11-27</span></span></td><td data-val="0.143435"><span class="cv cv-neu">+0.14</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="foot">
+  Data: Yahoo Finance via yfinance · Momentum = total return · Sharpe annualised, rf = 4.39% (FRED DGS3MO) · SerCorr = lag-1 autocorrelation 21-day window
+</div>
+
+<script>
+(function () {
+  const tbl = document.getElementById('main');
+  const headers = Array.from(tbl.querySelectorAll('thead th'));
+  let sortCol = -1, sortDir = 1;
+
+  headers.forEach(function (th, colIdx) {
+    th.addEventListener('click', function () {
+      if (sortCol === colIdx) { sortDir *= -1; } else { sortCol = colIdx; sortDir = 1; }
+      headers.forEach(function (h) { h.classList.remove('sorted-asc', 'sorted-desc'); });
+      th.classList.add(sortDir === 1 ? 'sorted-asc' : 'sorted-desc');
+
+      const tbody = tbl.querySelector('tbody');
+      // Collect data rows grouped by their preceding cat row
+      const children = Array.from(tbody.children);
+      const groups = [];
+      let current = null;
+      children.forEach(function (row) {
+        if (row.classList.contains('cat-row')) {
+          current = { header: row, rows: [] };
+          groups.push(current);
+        } else if (current) {
+          current.rows.push(row);
+        }
+      });
+
+      groups.forEach(function (g) {
+        g.rows.sort(function (a, b) {
+          const aVal = a.cells[colIdx] ? a.cells[colIdx].getAttribute('data-val') : '';
+          const bVal = b.cells[colIdx] ? b.cells[colIdx].getAttribute('data-val') : '';
+          const aN = parseFloat(aVal), bN = parseFloat(bVal);
+          if (!isNaN(aN) && !isNaN(bN)) return sortDir * (aN - bN);
+          return sortDir * String(aVal).localeCompare(String(bVal));
+        });
+        tbody.appendChild(g.header);
+        g.rows.forEach(function (r) { tbody.appendChild(r); });
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
